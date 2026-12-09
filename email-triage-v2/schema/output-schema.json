@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "category": { "type": "string", "enum": ["sales", "support", "billing", "other"] },
+    "urgency": { "type": "string", "enum": ["high", "medium", "low"] },
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "summary": { "type": "string" },
+    "draft_reply": { "type": "string" },
+    "injection_suspected": { "type": "boolean" }
+  },
+  "required": ["category", "urgency", "confidence", "summary", "draft_reply", "injection_suspected"],
+  "additionalProperties": false
+}
