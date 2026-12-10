@@ -1,0 +1,320 @@
+{
+  "name": "JSR - Trip Advisor Scrapper using Apify - 8/29/2026",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Trip Advisor Scraper",
+        "height": 384,
+        "width": 704
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1600,
+        -288
+      ],
+      "typeVersion": 1,
+      "id": "a38e38d0-fb00-400c-b0f3-3877e21f41fc",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "formTitle": "Trip Advisor Search Scrapper",
+        "formDescription": "Choose the Destiny",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Location"
+            },
+            {
+              "fieldLabel": "State"
+            },
+            {
+              "fieldLabel": "Country"
+            },
+            {
+              "fieldLabel": "Currency"
+            },
+            {
+              "fieldLabel": "Language"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -1552,
+        -208
+      ],
+      "id": "e177cb01-ef1b-4f7d-87e5-f4fca5b380e3",
+      "name": "On form submission",
+      "webhookId": "e357155c-99c5-4004-bd62-829d4a58bfc4"
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "value": "dbEyMBriog95Fv8CW",
+          "mode": "list",
+          "cachedResultName": "Tripadvisor Scraper (maxcopell/tripadvisor)",
+          "cachedResultUrl": "https://console.apify.com/actors/dbEyMBriog95Fv8CW/input"
+        },
+        "customBody": "={\n  \"currency\": \"{{ $json['Currency'] }}\",\n  \"includeAiReviewsSummary\": false,\n  \"includeAttractions\": true,\n  \"includeHotels\": true,\n  \"includeNearbyResults\": false,\n  \"includePriceOffers\": false,\n  \"includeRestaurants\": true,\n  \"includeTags\": true,\n  \"language\": \"{{ ({'English':'en','Spanish':'es','French':'fr','German':'de','Italian':'it','Portuguese':'pt','Hindi':'hi'})[$json['Language']] || 'en' }}\",\n  \"maxItemsPerQuery\": 10,\n  \"maxPhotosPerPlace\": 0,\n  \"maximumLeadsEnrichmentRecords\": 0,\n  \"query\": \"{{ $json['Location'] }}, {{ $json['State'] }}, {{ $json['Country'] }}\",\n  \"verifyLeadsEnrichmentEmails\": false\n}",
+        "timeout": {}
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        -1296,
+        -80
+      ],
+      "id": "c55a51a9-08e6-4762-8951-77b2aee20028",
+      "name": "Trip Advisor Scraper Apify",
+      "credentials": {
+        "apifyApi": {
+          "id": "ivGQhOrRZxx6tLBJ",
+          "name": "Apify account 21"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1LQ08hHhzO4ZjodDpSsm5B1GgZSIsyqUDNJ3QMdoWoZY",
+          "mode": "list",
+          "cachedResultName": "Scraping Storage",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LQ08hHhzO4ZjodDpSsm5B1GgZSIsyqUDNJ3QMdoWoZY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1786572496,
+          "mode": "list",
+          "cachedResultName": "Trip Advisor",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LQ08hHhzO4ZjodDpSsm5B1GgZSIsyqUDNJ3QMdoWoZY/edit#gid=1786572496"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Property Type": "={{ $json.type }}",
+            "Name of Property": "={{ $json.name }}",
+            "Location": "={{ $json.locationString }}",
+            "Description": "={{ $json.description }}",
+            "Ranking": "={{ $json.rankingString }}",
+            "Web URL": "={{ $json.webUrl }}",
+            "Website": "={{ $json.website }}",
+            "Nearest Metro Station": "={{ $json.nearestMetroStations[0].name }}",
+            "Image": "={{ $json.image }}",
+            "Photo_Count": "={{ $json.photoCount }}",
+            "Phone": "={{ \"'\" + String($json.phone || '').replace(/[^\\d+]/g, '') }}",
+            "Address": "={{ $json.address }}",
+            "Postal Code": "={{ $json.addressObj.postalcode }}",
+            "Price Range": "={{ $json.priceRange }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Property Type",
+              "displayName": "Property Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name of Property",
+              "displayName": "Name of Property",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Ranking",
+              "displayName": "Ranking",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Image",
+              "displayName": "Image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Photo_Count",
+              "displayName": "Photo_Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Postal Code",
+              "displayName": "Postal Code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Web URL",
+              "displayName": "Web URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nearest Metro Station",
+              "displayName": "Nearest Metro Station",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Price Range",
+              "displayName": "Price Range",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1088,
+        -240
+      ],
+      "id": "57da9fea-a9c4-4433-826e-51668138f865",
+      "name": "Scraper Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "puTg6FcFrpmj5gd5",
+          "name": "Google Sheets account 145"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Trip Advisor Scraper Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trip Advisor Scraper Apify": {
+      "main": [
+        [
+          {
+            "node": "Scraper Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f7ea165d-0fe3-4cdb-8a13-c98de058a8ce",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e99e0d1157c9445a053edb1d8bcb3c19869f806f2b50808813faa4f314de9dd4"
+  },
+  "nodeGroups": [],
+  "id": "TxjnEEzHZ67ag4nm",
+  "tags": []
+}

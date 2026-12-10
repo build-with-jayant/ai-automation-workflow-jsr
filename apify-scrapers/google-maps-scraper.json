@@ -1,0 +1,317 @@
+{
+  "name": "JSR - Google Map Scraper using Apify - 8/29/2026",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Google Map Web Scraper",
+        "height": 384,
+        "width": 752
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1600,
+        -288
+      ],
+      "typeVersion": 1,
+      "id": "b924c92e-0500-4065-ac78-6613a16b0265",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "formTitle": "Google Search Scrapping",
+        "formDescription": "Search In For Desired Business",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Type of Business"
+            },
+            {
+              "fieldLabel": "Location"
+            },
+            {
+              "fieldLabel": "State"
+            },
+            {
+              "fieldLabel": "Country"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -1552,
+        -208
+      ],
+      "id": "6e45b942-7e85-4f0b-878a-234e18a15230",
+      "name": "On form submission",
+      "webhookId": "a3f59675-8f26-4033-a93e-2967eb402a5f"
+    },
+    {
+      "parameters": {
+        "operation": "Run actor and get dataset",
+        "actorSource": "store",
+        "actorId": {
+          "__rl": true,
+          "value": "nwua9Gu5YrADL7ZDj",
+          "mode": "list",
+          "cachedResultName": "Google Maps Scraper (compass/crawler-google-places)",
+          "cachedResultUrl": "https://console.apify.com/actors/nwua9Gu5YrADL7ZDj/input"
+        },
+        "customBody": "={\n  \"enableCompetitorAnalysis\": false,\n  \"includeWebResults\": false,\n  \"language\": \"en\",\n\n  \"locationQuery\": \"{{ $json['Location'] }},{{ $json['State'] }}, {{ $json['Country'] }}\",\n\n  \"maxCompetitorsToAnalyze\": 30,\n  \"maxCrawledPlacesPerSearch\": 50,\n  \"maximumLeadsEnrichmentRecords\": 0,\n\n  \"scrapeContacts\": false,\n  \"scrapeDirectories\": false,\n  \"scrapeImageAuthors\": false,\n  \"scrapeOrderOnline\": false,\n  \"scrapePlaceDetailPage\": false,\n  \"scrapeReviewsPersonalData\": true,\n\n  \"scrapeSocialMediaProfiles\": {\n    \"facebooks\": false,\n    \"instagrams\": false,\n    \"tiktoks\": false,\n    \"twitters\": false,\n    \"youtubes\": false\n  },\n\n  \"scrapeTableReservationProvider\": false,\n\n  \"searchStringsArray\": [\n    \"{{ $json['Type of Business'] }}\"\n  ],\n\n  \"skipClosedPlaces\": false,\n  \"verifyLeadsEnrichmentEmails\": false\n}",
+        "timeout": {}
+      },
+      "type": "@apify/n8n-nodes-apify.apify",
+      "typeVersion": 1,
+      "position": [
+        -1296,
+        -80
+      ],
+      "id": "f4203ddf-1006-47a6-be11-d1d136a1b0b8",
+      "name": "Google Map Scraper Apify",
+      "credentials": {
+        "apifyApi": {
+          "id": "ivGQhOrRZxx6tLBJ",
+          "name": "Apify account 21"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1LQ08hHhzO4ZjodDpSsm5B1GgZSIsyqUDNJ3QMdoWoZY",
+          "mode": "list",
+          "cachedResultName": "Scraping Storage",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LQ08hHhzO4ZjodDpSsm5B1GgZSIsyqUDNJ3QMdoWoZY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1997181710,
+          "mode": "list",
+          "cachedResultName": "GoogleMaps",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LQ08hHhzO4ZjodDpSsm5B1GgZSIsyqUDNJ3QMdoWoZY/edit#gid=1997181710"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date of Fetch": "={{ $now.toFormat('yyyy-MM-dd') }}",
+            "Image URL": "={{ $json.imageUrl }}",
+            "Google Map URL": "={{ $json.url }}",
+            "Name of Business": "={{ $json.title }}",
+            "Category": "={{ $json.categoryName }}",
+            "Address": "={{ $json.address }}",
+            "City": "={{ $json.city }}",
+            "Postal Code": "={{ $json.postalCode }}",
+            "State": "={{ $json.state }}",
+            "Contact": "={{ \"'\" + String($json.phone || '').replace(/[^\\d+]/g, '') }}",
+            "Website (If Any)": "={{ $json.website }}",
+            "Ratings": "={{ $json.totalScore }}",
+            "Reviews (#)": "={{ $json.reviewsCount }}",
+            "Sub Category": "={{ $json.categories[1] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date of Fetch",
+              "displayName": "Date of Fetch",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name of Business",
+              "displayName": "Name of Business",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Postal Code",
+              "displayName": "Postal Code",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "State",
+              "displayName": "State",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Contact",
+              "displayName": "Contact",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Website (If Any)",
+              "displayName": "Website (If Any)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reviews (#)",
+              "displayName": "Reviews (#)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Ratings",
+              "displayName": "Ratings",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Sub Category",
+              "displayName": "Sub Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Google Map URL",
+              "displayName": "Google Map URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Image URL",
+              "displayName": "Image URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1088,
+        -240
+      ],
+      "id": "521996fc-8228-434e-9ee3-f9d6643382e4",
+      "name": "Scraper Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "puTg6FcFrpmj5gd5",
+          "name": "Google Sheets account 145"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Google Map Scraper Apify",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Map Scraper Apify": {
+      "main": [
+        [
+          {
+            "node": "Scraper Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "df5a0d72-0c40-4ed8-9d2a-2add5a841b0d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e99e0d1157c9445a053edb1d8bcb3c19869f806f2b50808813faa4f314de9dd4"
+  },
+  "nodeGroups": [],
+  "id": "p79gUbZV1n6Rr9Q6",
+  "tags": []
+}
