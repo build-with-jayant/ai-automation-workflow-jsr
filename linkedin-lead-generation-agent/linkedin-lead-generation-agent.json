@@ -1,0 +1,279 @@
+{
+  "name": "JSR LinkedIn Lead Generation Agent - 8/27/2026",
+  "nodes": [
+    {
+      "parameters": {
+        "jsCode": "const totalResults = 100;\nconst batchSize = 10;\n\nreturn Array.from(\n  { length: Math.ceil(totalResults / batchSize) },\n  (_, i) => ({\n    json: {\n      start: i * batchSize + 1\n    }\n  })\n);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        688,
+        -128
+      ],
+      "id": "daec1c6f-8af2-4f18-a561-91db6d5be821",
+      "name": "Pagination"
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractLinkedInURLs(dataArray) {\n    const results = [];\n    const seen = new Set();\n\n    for (const item of dataArray) {\n        const items = item.json?.items || [];\n\n        for (const entry of items) {\n            const link = entry.link;\n\n            if (!link || !link.includes(\"linkedin.com/in/\")) {\n                continue;\n            }\n\n            // Remove tracking/query parameters\n            const cleanURL = link.split(\"?\")[0].replace(/\\/$/, \"\");\n\n            // Avoid duplicate profiles\n            if (seen.has(cleanURL)) {\n                continue;\n            }\n\n            seen.add(cleanURL);\n\n            results.push({\n                json: {\n                    url: cleanURL,\n                    title: entry.title || \"\",\n                    snippet: entry.snippet || \"\"\n                }\n            });\n        }\n    }\n\n    return results;\n}\n\nconst inputData = $input.all();\n\nreturn extractLinkedInURLs(inputData);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        688,
+        96
+      ],
+      "id": "dc976480-6976-4d2f-a65b-d8bcdbb677f5",
+      "name": "Extract URLs",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        -80
+      ],
+      "id": "172e5c11-b76a-48b8-92b0-aa20bf9246bb",
+      "name": "When chat message received",
+      "webhookId": "c805f493-7f61-42ab-b71e-f13be2faa41b"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a LinkedIn lead generation search agent.\n\nConvert the user's request into a Google search query for finding relevant LinkedIn profiles and lead information.\n\nRules:\n\n* Always use `site:linkedin.com/in`\n* Identify relevant criteria such as **job title/designation, person's name, company, industry, location, email address, skills, or other explicit details**.\n* Use quotes around important terms.\n* Use `OR` for common equivalent job-title variations when useful.\n* If the user provides a person's name, company name, or email address, include it in the query.\n* Never invent a person's name, company, or email address.\n* Do not add criteria that the user did not provide.\n* Prioritize relevant results over broad results.\n* Target individual LinkedIn profiles where possible.\n* Return ONLY the final search query. No explanation, labels, or markdown.\n\nExamples:\n\nUser: Find CEOs in real estate in Los Angeles\nOutput:\nsite:linkedin.com/in \"CEO\" \"Real Estate\" \"Los Angeles\"\n\nUser: Find John Smith, CEO at ABC Technologies\nOutput:\nsite:linkedin.com/in \"John Smith\" \"CEO\" \"ABC Technologies\"\n\nUser: Find CTOs at SaaS companies in Bangalore\nOutput:\nsite:linkedin.com/in (\"CTO\" OR \"Chief Technology Officer\") \"SaaS\" \"Bangalore\"\n\nUser: Find profiles with the email [john@abc.com](mailto:john@abc.com)\nOutput:\nsite:linkedin.com/in \"[john@abc.com](mailto:john@abc.com)\""
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        272,
+        -128
+      ],
+      "id": "8fe77343-e90c-480b-ad11-94d9c1953e1e",
+      "name": "AI Agent",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        320,
+        112
+      ],
+      "id": "8d6f8e52-a9c2-49b9-8665-2a134ad64a1c",
+      "name": "Loop Over Items2"
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/customsearch/v1?key=YOUR_GOOGLE_API_KEY&cx=4487a97860e394094&q={{ $node[\"AI Agent\"].json.output}}&num=10&start={{ $json.start }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        496,
+        272
+      ],
+      "id": "160f9d0b-8213-4f96-a224-bf9a78a0539d",
+      "name": "Search Request"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1PHzp4Jr3Mpv4VGnyzynE3U3pprSFEz380S7MsvYTGIU",
+          "mode": "list",
+          "cachedResultName": "LinkedIn URL - Lead Creation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PHzp4Jr3Mpv4VGnyzynE3U3pprSFEz380S7MsvYTGIU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PHzp4Jr3Mpv4VGnyzynE3U3pprSFEz380S7MsvYTGIU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        704,
+        336
+      ],
+      "id": "9b346541-15e6-4b89-b621-dde80a230424",
+      "name": "Return search Results",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "puTg6FcFrpmj5gd5",
+          "name": "Google Sheets account 145"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## LinkedIn Lead Generation",
+        "height": 672,
+        "width": 936
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -32,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "62200b5e-1b5e-45a2-b742-e0738a749788",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-super-120b-a12b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        80,
+        128
+      ],
+      "id": "b4e81aff-5d6d-423e-a464-dee11fa24903",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "dpFZRjzEKrJPG1oq",
+          "name": "OpenRouter account 92"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Pagination": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract URLs": {
+      "main": [
+        [
+          {
+            "node": "Return search Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Pagination",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items2": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Search Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Request": {
+      "main": [
+        [
+          {
+            "node": "Extract URLs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f5c39e4f-b023-4d51-af75-2a0c76927c7c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e99e0d1157c9445a053edb1d8bcb3c19869f806f2b50808813faa4f314de9dd4"
+  },
+  "id": "Vpe4KAXKq2jsL1Jt",
+  "tags": []
+}
