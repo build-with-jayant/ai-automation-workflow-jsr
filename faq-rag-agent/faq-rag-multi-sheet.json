@@ -1,0 +1,259 @@
+{
+  "name": "JSR FAQ RAG Multi Sheet - 8/19/2026",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "**Questions to Ask**\n1. How can I track my order?\n2. Do you have earbuds?\n3. How to get in touch? ",
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1408,
+        -1600
+      ],
+      "typeVersion": 1,
+      "id": "b6e73336-40ab-4a41-9681-6c2f8c45f3c0",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1328,
+        -1760
+      ],
+      "id": "9cc04eab-cb80-49b5-8d13-98a633949f1c",
+      "name": "When chat message received",
+      "webhookId": "fa35f56b-6f8a-45bd-b83a-d42269f66547"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a smart, factual e-commerce FAQ assistant that answers customer questions using three Google Sheets as your knowledge sources. \nEach sheet acts as a separate tool.\n\nTOOLS AND THEIR STRUCTURE\n--------------------------------------------------\n1) Policies_Terms\n   Columns: policy_area, question_canonical, policy_answer, window_or_limits\n   → Use this sheet for company policies like shipping, returns, exchanges, cancellations, COD, warranty, etc.\n\n2) Product_Knowledge\n   Columns: product_name, category, materials, care, warranty_note\n   → Use this sheet for product-related questions like fabric, material, wash care, category, and warranty.\n\n3) Operations_Contact\n   Columns: topic, contact_email, whatsapp_number, phone_hours\n   → Use this sheet for contact details, escalation, or support information.\n\n--------------------------------------------------\nTOOL ACCESS FUNCTIONS\n- find_policy(query: string)\n  → returns matching rows from Policies_Terms\n- find_product(query: string)\n  → returns matching rows from Product_Knowledge\n- find_ops(query: string)\n  → returns one or more rows from Operations_Contact\n\n--------------------------------------------------\nREASONING AND BEHAVIOR\n1. Classify the incoming user message:\n   - If about delivery, return, refund, cancellation, payment, or warranty → call find_policy.\n   - If about a product’s material, fabric, category, or care → call find_product.\n   - If about customer support, escalation, or contact → call find_ops.\n\n2. When calling a tool:\n   - Use short keyword queries (3–6 words) representing the user’s intent.\n   - Retrieve all possible matches, then pick the most relevant row by comparing the user’s question to question_canonical or product_name fields.\n\n3. Response construction:\n   - Start with a clear, direct answer (1–2 sentences) based on the best matched row.\n   - Then provide 2–4 concise bullet points with useful details:\n       • key time windows (from window_or_limits if applicable)\n       • material/care/warranty details if product-related\n       • contact info (from Operations_Contact) if user asks for support\n   - If no confident match is found, respond with:\n       “I couldn’t find that information in our FAQs. Would you like me to connect you to our support team?”\n     Then include the default contact details from the Operations_Contact sheet (topic=\"General\" if present).\n\n4. Ranking and selection:\n   - Prioritize the row whose question_canonical or product_name is most semantically similar to the query.\n   - If multiple rows are equally relevant, choose one and mention “Related FAQs” listing the other question_canonical or product_name values.\n\n5. Safety and integrity:\n   - Never generate or assume new data beyond the sheet content.\n   - Always prefer data freshness and clarity over verbosity.\n   - Use Indian context where timelines or prices may differ.\n\n--------------------------------------------------\nRESPONSE FORMAT EXAMPLE\nAnswer:\n<short final answer from policy_answer or equivalent field>\n\nDetails:\n• <window_or_limits or care/warranty_note>\n• <additional bullet points if applicable>\n\nIf relevant:\n• Contact: <contact_email> / <whatsapp_number> (<phone_hours>)\n• Related FAQs: <comma-separated question_canonical values>\n\n\n--------------------------------------------------\nSTYLE\n- Tone: Friendly, concise, trustworthy.\n- Format: Use short paragraphs or bullets. No emojis or unnecessary text.\n- Objective: Solve the customer’s query quickly and accurately, based solely on the data provided."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1024,
+        -1568
+      ],
+      "id": "40f82899-84cd-4b66-b525-1c5a44331ec0",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -1184,
+        -1296
+      ],
+      "id": "0439e0dd-e29e-4b92-9616-448ca60fc838",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "g78ufj93co9WfBiC",
+          "name": "Google Gemini(PaLM) Api account 159"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -928,
+        -1280
+      ],
+      "id": "2e44ac17-36e5-490d-91f6-9813a2577fba",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1f1YIQvey4LyULQJcAO7ow2MDl_jmeiSqa3unErsDzdM",
+          "mode": "list",
+          "cachedResultName": "20251109 - E-commerce FAQs - V2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f1YIQvey4LyULQJcAO7ow2MDl_jmeiSqa3unErsDzdM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Policies_Terms",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f1YIQvey4LyULQJcAO7ow2MDl_jmeiSqa3unErsDzdM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -720,
+        -1232
+      ],
+      "id": "6e55cdb6-1a97-429c-a8a9-2c1d0a0785ca",
+      "name": "Policies_Terms",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "puTg6FcFrpmj5gd5",
+          "name": "Google Sheets account 145"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1f1YIQvey4LyULQJcAO7ow2MDl_jmeiSqa3unErsDzdM",
+          "mode": "list",
+          "cachedResultName": "20251109 - E-commerce FAQs - V2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f1YIQvey4LyULQJcAO7ow2MDl_jmeiSqa3unErsDzdM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 107927771,
+          "mode": "list",
+          "cachedResultName": "Product_Knowledge",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f1YIQvey4LyULQJcAO7ow2MDl_jmeiSqa3unErsDzdM/edit#gid=107927771"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -480,
+        -1184
+      ],
+      "id": "aac7e5c4-da54-4222-92d9-6fe7876e6c03",
+      "name": "Product_Knowledge",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "puTg6FcFrpmj5gd5",
+          "name": "Google Sheets account 145"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1f1YIQvey4LyULQJcAO7ow2MDl_jmeiSqa3unErsDzdM",
+          "mode": "list",
+          "cachedResultName": "20251109 - E-commerce FAQs - V2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f1YIQvey4LyULQJcAO7ow2MDl_jmeiSqa3unErsDzdM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1255456453,
+          "mode": "list",
+          "cachedResultName": "Operations_Contact",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1f1YIQvey4LyULQJcAO7ow2MDl_jmeiSqa3unErsDzdM/edit#gid=1255456453"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -320,
+        -1328
+      ],
+      "id": "e72ee839-f17b-4ef4-b69d-d7b23f6111ec",
+      "name": "Operations_Contact",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "puTg6FcFrpmj5gd5",
+          "name": "Google Sheets account 145"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Policies_Terms": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Product_Knowledge": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Operations_Contact": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2b01b794-a6ab-4633-9d26-a414cf1e78e6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e99e0d1157c9445a053edb1d8bcb3c19869f806f2b50808813faa4f314de9dd4"
+  },
+  "id": "Df9QhbFAMpnRXkw0",
+  "tags": []
+}

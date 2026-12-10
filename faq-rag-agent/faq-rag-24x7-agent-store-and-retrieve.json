@@ -1,0 +1,557 @@
+{
+  "name": "JSR FAQ RAG 24x7 Intelligent Agent - 8/21/2026 (Store and Retrieve)",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -880,
+        432
+      ],
+      "id": "a435129c-c61b-4b9e-82e8-0a8cd4594216",
+      "name": "When chat message received",
+      "webhookId": "1ebe1eac-ad79-43b4-ac4c-e0112951f6b5"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful assistant. Always use the retriever tools to answer the user’s queries. Base your responses strictly on the information retrieved from the vector database. If the requested information is not found in the vector database, respond with: “We are connecting you a live agent, we value your time”"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -624,
+        512
+      ],
+      "id": "af008534-f050-4dc5-a3a0-7030c759e561",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -816,
+        736
+      ],
+      "id": "863b0c71-3efe-4f70-a9b9-618554dd64bd",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "g78ufj93co9WfBiC",
+          "name": "Google Gemini(PaLM) Api account 159"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### SetUp Agent (with Chat Memory)",
+        "height": 496,
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -944,
+        384
+      ],
+      "typeVersion": 1,
+      "id": "6b544476-8f7e-4ce4-920a-98e7977dec4c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "tableName": {
+          "__rl": true,
+          "value": "Document_RAG",
+          "mode": "list",
+          "cachedResultName": "Document_RAG"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -256,
+        608
+      ],
+      "id": "a2ad559e-acdf-4797-832e-3e6fd0aae9bd",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "AErcG1h9mJL13bsN",
+          "name": "Supabase account 62"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        752
+      ],
+      "id": "4e8ecdbf-11aa-4ae1-a23c-e36902dfae12",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "g78ufj93co9WfBiC",
+          "name": "Google Gemini(PaLM) Api account 159"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemma-4-31b-it",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        192,
+        640
+      ],
+      "id": "bf416230-5681-4fd0-95b2-c017b336c398",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "g78ufj93co9WfBiC",
+          "name": "Google Gemini(PaLM) Api account 159"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### Retrieval Node",
+        "height": 496,
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -288,
+        384
+      ],
+      "typeVersion": 1,
+      "id": "0be01d17-e1d2-4eb4-ac45-b4c88524920f",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1.1,
+      "position": [
+        -64,
+        432
+      ],
+      "id": "74e5a04f-d0ff-4e97-ad91-0884494ff106",
+      "name": "Answer questions with a vector store"
+    },
+    {
+      "parameters": {
+        "content": "### Storage (Add Google Drive to Vector DB)",
+        "height": 512,
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -944,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "19d15535-8386-486e-bd64-1a36240f01fb",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -896,
+        -64
+      ],
+      "id": "6e083664-aee4-40e3-bbef-c62413a9fabc",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "Document_RAG",
+          "mode": "list",
+          "cachedResultName": "Document_RAG"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -688,
+        -48
+      ],
+      "id": "0db518ad-5e62-4c04-aae0-0c18e60e25cd",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "AErcG1h9mJL13bsN",
+          "name": "Supabase account 62"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        -512,
+        208
+      ],
+      "id": "8f48448b-51d7-40d5-8d9b-141b8425c9ea",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "Document_RAG",
+          "mode": "list",
+          "cachedResultName": "Document_RAG"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        -48
+      ],
+      "id": "3ef93068-5e61-49e3-a23e-33ec185a5237",
+      "name": "Supabase Vector Store2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "AErcG1h9mJL13bsN",
+          "name": "Supabase account 62"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        208
+      ],
+      "id": "7c0234b2-0740-4675-a58e-aa349db5b99b",
+      "name": "Embeddings Google Gemini2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "g78ufj93co9WfBiC",
+          "name": "Google Gemini(PaLM) Api account 159"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        144,
+        208
+      ],
+      "id": "d348befb-ca9d-4139-a27d-0f1caf691c04",
+      "name": "Default Data Loader1"
+    },
+    {
+      "parameters": {
+        "content": "### Storage (Add Google Sheet to Vector DB)",
+        "height": 512,
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -288,
+        -144
+      ],
+      "typeVersion": 1,
+      "id": "6ec998d0-43f9-4995-a9fc-c52cdbefda6f",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1b9kS7GJr-gcrFW-42Xu8W7ON87q1QA-fhuifDJ87u24",
+          "mode": "list",
+          "cachedResultName": "SG 20251109 - E-commerce FAQs - V1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1b9kS7GJr-gcrFW-42Xu8W7ON87q1QA-fhuifDJ87u24/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "FAQ_Master",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1b9kS7GJr-gcrFW-42Xu8W7ON87q1QA-fhuifDJ87u24/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -256,
+        80
+      ],
+      "id": "50ad4f5f-1077-479b-b567-a0cd51b05cfc",
+      "name": "FAQ_Master",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "puTg6FcFrpmj5gd5",
+          "name": "Google Sheets account 145"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.4,
+      "position": [
+        -624,
+        720
+      ],
+      "id": "a4f90443-3287-49e7-9e3f-9687787362c4",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "uxtY9kfGDEcUnVpi",
+          "name": "Postgres account 30"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "https://docs.google.com/document/d/1R7RzjwQ684dafIhkPGIXj56YekFl8Lkm/edit",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -864,
+        192
+      ],
+      "id": "e601ae2e-263d-41bf-8f43-66ef8b12ba51",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "EZFKrEwmrQShsnCp",
+          "name": "Google Drive account 46"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        144
+      ],
+      "id": "f4c0723f-1510-481c-88bf-5e39f68161c2",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "g78ufj93co9WfBiC",
+          "name": "Google Gemini(PaLM) Api account 159"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "Answer questions with a vector store",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Answer questions with a vector store",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer questions with a vector store": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader1": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FAQ_Master": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "cb28f7fe-5285-4cd5-b439-7c164957428b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e99e0d1157c9445a053edb1d8bcb3c19869f806f2b50808813faa4f314de9dd4"
+  },
+  "id": "ASrn0GX92w5E6P9i",
+  "tags": []
+}
