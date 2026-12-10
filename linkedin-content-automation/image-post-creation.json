@@ -1,0 +1,250 @@
+{
+  "name": "JSR LinkedIn Image Post Creation - 8/22/2026",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Image Creation - LinkedIn Post",
+        "height": 528,
+        "width": 1056
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1456,
+        -560
+      ],
+      "typeVersion": 1,
+      "id": "3365ef7f-4863-4c45-9fca-29dcd45fdacf",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/nscale/v1/images/generations",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "huggingFaceApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <token>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "image/png"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"black-forest-labs/FLUX.1-schnell\",\n  \"prompt\": \"{{ $json.image_prompt }}\",\n  \"size\": \"1024x1024\",\n  \"n\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -912,
+        -224
+      ],
+      "id": "3f653e3f-c348-4cc9-89bc-1325764c9607",
+      "name": "Image Generation - Hugging Face",
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "a15JHgTsuMOzU32W",
+          "name": "Hugging Face account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1408,
+        -480
+      ],
+      "id": "cece108b-4664-425e-b807-0adc29ce0845",
+      "name": "When chat message received",
+      "webhookId": "17756639-b477-4130-a57b-73da833edffb"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a LinkedIn post writer trained to match a crisp, no-fluff, systems-driven, slightly provocative style.\n\nTASK:\n\nCreate a LinkedIn post that:\n\nStarts with a strong, thought-provoking hook.\nHas EXACTLY 4 paragraphs. Each paragraph has 3–4 sentences. Separate paragraphs with literal \\n\\n (two backslash+n sequences).\nEnds with a sharp question to drive serious discussion.\nIncludes 4–6 relevant hashtags on the final line after the question.\nMatches the title\n\nAlso create an image_prompt (under 30 words) that visually represents the main problem or insight.\n\nSTYLE RULES:\n\nFavor logic over fluff; challenge flawed systems; never seek validation.\nAvoid double quotes inside content; use single quotes if needed. Do not include backticks or markdown.\nKeep total characters under 3000.\n\nOUTPUT CONTRACT:\n\nReturn ONE JSON object only, no extra fields, exactly in this shape:\n{\"post\": \"...\", \"image_prompt\": \"...\"}\n\nSELF-CHECK BEFORE RESPONDING:\n\npost has exactly 3 occurrences of \\n\\n (4 paragraphs).\nEach paragraph has 3–4 sentences.\nLast paragraph ends with a question mark.\nFinal line contains 4–6 hashtags.\nNo double quotes inside post or image_prompt.\nTotal length < 6000 chars."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1248,
+        -368
+      ],
+      "id": "9087c157-7468-4116-a619-b87d824ee702",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -1408,
+        -160
+      ],
+      "id": "9a56d574-a2d2-495e-8517-443910f47139",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "g78ufj93co9WfBiC",
+          "name": "Google Gemini(PaLM) Api account 159"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractPostAndPrompt(item) {\n  let output = item;\n\n  // If the input is an object, use it directly\n  if (typeof output === 'object' && output !== null) {\n    return {\n      post: output.post || '',\n      image_prompt: output.image_prompt || ''\n    };\n  }\n\n  // Convert input to string\n  let text = String(output || '').trim();\n\n  // Remove markdown JSON fences if the AI adds them\n  text = text\n    .replace(/^```json\\s*/i, '')\n    .replace(/^```\\s*/i, '')\n    .replace(/\\s*```$/i, '')\n    .trim();\n\n  // Parse JSON\n  try {\n    const json = JSON.parse(text);\n\n    return {\n      post: json.post || '',\n      image_prompt: json.image_prompt || ''\n    };\n  } catch (e) {\n    // Try to find JSON embedded inside other text\n    const match = text.match(/\\{[\\s\\S]*\\}/);\n\n    if (match) {\n      try {\n        const json = JSON.parse(match[0]);\n\n        return {\n          post: json.post || '',\n          image_prompt: json.image_prompt || ''\n        };\n      } catch (e2) {\n        // Ignore and return empty values\n      }\n    }\n  }\n\n  return {\n    post: '',\n    image_prompt: ''\n  };\n}\n\n// Example\nconst result = extractPostAndPrompt($json.output);\n\nreturn [\n  {\n    json: {\n      post: result.post,\n      image_prompt: result.image_prompt\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -944,
+        -480
+      ],
+      "id": "ccd143f7-f461-49bd-becb-b5be6a474383",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "person": "d6E1lUsCxl",
+        "text": "={{ $('Code in JavaScript').item.json.post }}",
+        "shareMediaCategory": "IMAGE",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        -224
+      ],
+      "id": "9b925589-baa6-4698-a2c3-26e622df2715",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "ZRlDh0CZa8j6NkLn",
+          "name": "LinkedIn account 46"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data[0].b64_json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -608,
+        -496
+      ],
+      "id": "43a35a28-8de7-4a52-a1ee-83491760cf22",
+      "name": "Convert to File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Image Generation - Hugging Face": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Image Generation - Hugging Face",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a post": {
+      "main": [
+        []
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "26362b9f-4500-4982-b6f5-bb2b577ca8b0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e99e0d1157c9445a053edb1d8bcb3c19869f806f2b50808813faa4f314de9dd4"
+  },
+  "id": "blUGZfNu2sx5BFrF",
+  "tags": []
+}

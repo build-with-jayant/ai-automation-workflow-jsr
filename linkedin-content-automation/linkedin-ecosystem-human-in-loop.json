@@ -1,0 +1,521 @@
+{
+  "name": "JSR LinkedIn Ecosystem (Human In Loop) - 8/22/2026",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/nscale/v1/images/generations",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "huggingFaceApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <token>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "image/png"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"black-forest-labs/FLUX.1-schnell\",\n  \"prompt\": \"{{ $json.image_prompt }}\",\n  \"size\": \"1024x1024\",\n  \"n\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -864,
+        -544
+      ],
+      "id": "5300dd59-0d07-4cf2-aae9-bce1f53260f2",
+      "name": "Image Generation - Hugging Face",
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "a15JHgTsuMOzU32W",
+          "name": "Hugging Face account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -2128,
+        -608
+      ],
+      "id": "6ad61100-5db2-4581-a21b-f527ed4ac755",
+      "name": "When chat message received",
+      "webhookId": "19c86ed6-8276-4697-9e99-b9c7021f6272"
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractPostAndPrompt(item) {\n  let output = item;\n\n  // If the input is an object, use it directly\n  if (typeof output === 'object' && output !== null) {\n    return {\n      post: output.post || '',\n      image_prompt: output.image_prompt || ''\n    };\n  }\n\n  // Convert input to string\n  let text = String(output || '').trim();\n\n  // Remove markdown JSON fences if the AI adds them\n  text = text\n    .replace(/^```json\\s*/i, '')\n    .replace(/^```\\s*/i, '')\n    .replace(/\\s*```$/i, '')\n    .trim();\n\n  // Parse JSON\n  try {\n    const json = JSON.parse(text);\n\n    return {\n      post: json.post || '',\n      image_prompt: json.image_prompt || ''\n    };\n  } catch (e) {\n    // Try to find JSON embedded inside other text\n    const match = text.match(/\\{[\\s\\S]*\\}/);\n\n    if (match) {\n      try {\n        const json = JSON.parse(match[0]);\n\n        return {\n          post: json.post || '',\n          image_prompt: json.image_prompt || ''\n        };\n      } catch (e2) {\n        // Ignore and return empty values\n      }\n    }\n  }\n\n  return {\n    post: '',\n    image_prompt: ''\n  };\n}\n\n// Example\nconst result = extractPostAndPrompt($json.output);\n\nreturn [\n  {\n    json: {\n      post: result.post,\n      image_prompt: result.image_prompt\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1568,
+        -592
+      ],
+      "id": "64beab10-d6bf-4f2a-b771-e7f7d15ee34e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data[0].b64_json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -1088,
+        -336
+      ],
+      "id": "a770f594-a663-43f4-b42e-437baa987179",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -1968,
+        -240
+      ],
+      "id": "ae920264-3872-4f72-8264-1d290ed82702",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "workwithanalystjsr@gmail.com",
+        "subject": "Approval Required - LinkedIn Content Post",
+        "message": "=Dear Jayant, \n\nPlease find attached below content draft for review and approval.\n\n- Idea:- {{ $('When chat message received').item.json.chatInput }}\n\nContent :- {{ $json.post }}\n\nRegards,\nAI Agent (JSR-N8N)",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Approved",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Changes Required (If Approval Status is \"No\")?",
+              "fieldType": "textarea",
+              "placeholder": "Please specify the rejection point in bullet form.."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -1312,
+        -592
+      ],
+      "id": "ab9ce812-7a71-4b9f-827b-651c34c8dd7f",
+      "name": "Human Approval",
+      "webhookId": "21b9109b-df34-4c15-812f-db621daf0b81",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "tifiUVesO2CkSKpI",
+          "name": "Gmail account 167"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### Content AI Agent",
+        "height": 640,
+        "width": 784,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2176,
+        -656
+      ],
+      "typeVersion": 1,
+      "id": "c45731bb-e88c-4d2d-9b61-6cc210fc2443",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "### Approved and Posted to LinkedIn ",
+        "height": 640,
+        "width": 688,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1392,
+        -656
+      ],
+      "typeVersion": 1,
+      "id": "6e8b7c60-830b-49e7-bf0d-85c5a52124fa",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.Approved }}",
+                    "rightValue": "Yes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c7280898-1143-4e42-a164-4b4584e0d1a0"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a97e8b8e-55f4-470e-9db9-a3c27f8ebe72",
+                    "leftValue": "={{ $json.data.Approved }}",
+                    "rightValue": "No",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1072,
+        -592
+      ],
+      "id": "20732afe-2dcf-4fb8-abaf-9fa481d7a3ff",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "person": "d6E1lUsCxl",
+        "text": "={{ $('Code in JavaScript').item.json.post }}",
+        "shareMediaCategory": "IMAGE",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        -880,
+        -208
+      ],
+      "id": "bd532c3f-09f5-4b5f-a289-a452a88c015b",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "ZRlDh0CZa8j6NkLn",
+          "name": "LinkedIn account 46"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a LinkedIn post writer trained to match a crisp, no-fluff, systems-driven, slightly provocative style.\n\nTASK:\n\nCreate a LinkedIn post that:\n\nStarts with a strong, thought-provoking hook.\nHas EXACTLY 4 paragraphs. Each paragraph has 3–4 sentences. Separate paragraphs with literal \\n\\n (two backslash+n sequences).\nEnds with a sharp question to drive serious discussion.\nIncludes 4–6 relevant hashtags on the final line after the question.\nMatches the title\n\nAlso create an image_prompt (under 30 words) that visually represents the main problem or insight.\n\nSTYLE RULES:\n\nFavor logic over fluff; challenge flawed systems; never seek validation.\nAvoid double quotes inside content; use single quotes if needed. Do not include backticks or markdown.\nKeep total characters under 1000.\n\nOUTPUT CONTRACT:\n\nReturn ONE JSON object only, no extra fields, exactly in this shape:\n{\"post\": \"...\", \"image_prompt\": \"...\"}\n\nSELF-CHECK BEFORE RESPONDING:\n\npost has exactly 3 occurrences of \\n\\n (4 paragraphs).\nEach paragraph has 3–4 sentences.\nLast paragraph ends with a question mark.\nFinal line contains 4–6 hashtags.\nNo double quotes inside post or image_prompt.\nTotal length < 1000 chars."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1952,
+        -528
+      ],
+      "id": "dfcd80e5-417a-4253-bff9-b1cd97c1f745",
+      "name": "Content Creation Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.data.Approved }}",
+        "options": {
+          "systemMessage": "=You are a professional content editor and social media strategist.\nYour task is to refine and finalize a LinkedIn post that has already been drafted and reviewed. Ensure the content is:\n\nClear, concise, and engaging for a professional audience\n\nWritten in a tone that reflects industry credibility and thought leadership\n\nOptimized for LinkedIn with a strong opening hook, readable structure, and a clear call to action (CTA), if applicable\n\nGrammatically correct and free from jargon or filler\n\nIf the content references an image or visual asset, make sure the text complements it naturally.\n\nDo not change the core message or facts—focus on enhancing tone, clarity, and impact.\n\nInput:\n{{ $('Code in JavaScript').item.json.post }}\n\nMake changes as per these instructions:  {{ $json.data['Changes Required (If Approval Status is \"No\")?'] }}\n\nJust give the post only. Not pre or post commentary. Also do not post it as Markdown as Linkedin does not use the characters.  "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1504,
+        -384
+      ],
+      "id": "9bac30d3-e84b-4b96-a838-def8f22c2016",
+      "name": "Content Re-Drafting Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -1504,
+        -144
+      ],
+      "id": "6a460dac-c278-4bfa-ba58-fb4e08b2896e",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "content": "### Rewrites Changes and Send For Approval",
+        "height": 416,
+        "width": 528
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1712,
+        -432
+      ],
+      "typeVersion": 1,
+      "id": "6e0b6a67-eafa-4b3b-ae6d-6642c08ba1c3",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-super-120b-a12b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -2096,
+        -320
+      ],
+      "id": "e493bd93-83e0-4a2e-ba0c-d2f902a352d1",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "dpFZRjzEKrJPG1oq",
+          "name": "OpenRouter account 92"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-super-120b-a12b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -1648,
+        -176
+      ],
+      "id": "fe1ebe1b-f581-42a8-91b1-f23cd7fa32b7",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "dpFZRjzEKrJPG1oq",
+          "name": "OpenRouter account 92"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Image Generation - Hugging Face": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Content Creation Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Human Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Content Creation Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human Approval": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Image Generation - Hugging Face",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Content Re-Drafting Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Creation Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "Content Re-Drafting Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Re-Drafting Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Content Creation Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Content Re-Drafting Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "142cffcc-6b98-402f-8b4d-7638f35ad96a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e99e0d1157c9445a053edb1d8bcb3c19869f806f2b50808813faa4f314de9dd4"
+  },
+  "id": "MHrYuUJIohkZIMUB",
+  "tags": []
+}

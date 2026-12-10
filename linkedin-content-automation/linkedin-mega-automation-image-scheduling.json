@@ -1,0 +1,1023 @@
+{
+  "name": "JSR Linkedin Mega Automation with Image Generation and Scheduling - 8/23/2026",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bc74b0c2-aa46-4bcd-91f3-1eb6b0720167",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "pending",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        112,
+        -400
+      ],
+      "id": "3daf3ec3-816f-41ca-938e-3924708d8bc5",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        288,
+        -272
+      ],
+      "id": "624a0207-a058-460c-9aad-554d83bd4c09",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -528,
+        -272
+      ],
+      "id": "5e871306-2915-4307-98bb-465f0df81dd0",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4b3e666f-779a-4b1d-93cf-ab45913978c2",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "pending",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -96,
+        -288
+      ],
+      "id": "5442efdf-7da4-4245-8b60-db4486713dc5",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are an AI industry analyst and LinkedIn content strategist.\n\nGenerate **ONE** high-quality “AI Tool of the Day” idea focused on an AI tool, platform, protocol, model, or framework relevant to the **2026 AI industry**.\n\nChoose something genuinely interesting and useful—not generic AI news.\n\nThe tool should be a lens for explaining a deeper shift in how people work, build, think, or operate businesses.\n\nFocus on:\n\n* AI agents and agentic workflows\n* AI coding tools\n* MCP and AI tool connectivity\n* AI automation\n* AI research and knowledge work\n* Multimodal AI\n* AI infrastructure\n* AI-native development\n* AI productivity and leverage\n* Emerging AI workflows\n\nDo not focus on a basic feature list or product review.\n\nAsk:\n**“What does this tool reveal about where AI and work are heading?”**\n\nReturn **ONLY valid JSON**. No markdown, no code fences, and no commentary.\n\nUse exactly this structure:\n\n{\n\"tool\": \"\",\n\"title\": \"\",\n\"hook\": \"\",\n\"angle\": \"\",\n\"experiment\": \"\",\n\"takeaway\": \"\",\n\"type\": \"\",\n\"Status\": \"pending\"\n}\n\nRequirements:\n\n* `Tool`: Specific AI tool/platform/protocol/framework\n* `Title`: Scroll-stopping LinkedIn headline\n* `Hook`: A provocative opening observation or question\n* `Angle`: The deeper strategic insight behind the tool\n* `Experiment`: A practical experiment someone could actually try\n* `Takeaway`: The broader lesson for founders, builders, or knowledge workers\n* `Type`: One of `Experiment`, `Thought Leadership`, `Tool Breakdown`, or `Contrarian Take`\n* `Status`: Must always be exactly `\"pending\"`\n\nTone: intelligent, practical, confident, slightly contrarian, and builder-oriented.\n\nAvoid hype, generic AI predictions, and vague productivity advice.",
+        "options": {
+          "systemMessage": "You are a helpful assistant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        736,
+        -400
+      ],
+      "id": "229b8586-b8e3-486f-94a3-22c191718cb7",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = items[0].json.output;\n\n// Remove markdown code fences if the AI added them\nconst cleaned = output\n  .replace(/```json|```/g, \"\")\n  .trim();\n\n// Parse the AI response\nconst parsed = JSON.parse(cleaned);\n\n// Handle both:\n// 1. A single idea object\n// 2. An array of ideas\nconst ideas = Array.isArray(parsed) ? parsed : [parsed];\n\n// Return each idea as a separate n8n item\nreturn ideas.map(idea => ({\n  json: idea\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        -288
+      ],
+      "id": "7a2c9591-3244-464b-9d02-d690494ceba5",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        -400
+      ],
+      "id": "c5189cab-a4a9-4d37-a09d-1c3964b2be54",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "content": "### Generate Content Ideas",
+        "height": 336,
+        "width": 1056,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        448,
+        -448
+      ],
+      "typeVersion": 1,
+      "id": "d13ca556-e2e4-4d43-bda1-6da37ebc0698",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-super-120b-a12b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        624,
+        -256
+      ],
+      "id": "3f18a745-49db-451d-bf83-53809c186a00",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "dpFZRjzEKrJPG1oq",
+          "name": "OpenRouter account 92"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### Create and Publish",
+        "height": 448,
+        "width": 2080,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -576,
+        -112
+      ],
+      "typeVersion": 1,
+      "id": "31fdf2a5-8484-4843-a379-a30d068bef06",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "### Pick The Next Idea",
+        "height": 336,
+        "width": 1024,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -576,
+        -448
+      ],
+      "typeVersion": 1,
+      "id": "a7f9132e-dfef-4d40-bf70-6c34c70f9ff2",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/nscale/v1/images/generations",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "huggingFaceApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <token>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "image/png"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"black-forest-labs/FLUX.1-schnell\",\n  \"prompt\": \"{{ $json.image_prompt }}\",\n  \"size\": \"1024x1024\",\n  \"n\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        784,
+        -48
+      ],
+      "id": "2673b010-49fb-4367-b2fa-ac890b088ffb",
+      "name": "Image Generation - Hugging Face",
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "a15JHgTsuMOzU32W",
+          "name": "Hugging Face account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function extractPostAndPrompt(item) {\n  let output = item;\n\n  // If the input is an object, use it directly\n  if (typeof output === 'object' && output !== null) {\n    return {\n      post: output.post || '',\n      image_prompt: output.image_prompt || ''\n    };\n  }\n\n  // Convert input to string\n  let text = String(output || '').trim();\n\n  // Remove markdown JSON fences if the AI adds them\n  text = text\n    .replace(/^```json\\s*/i, '')\n    .replace(/^```\\s*/i, '')\n    .replace(/\\s*```$/i, '')\n    .trim();\n\n  // Parse JSON\n  try {\n    const json = JSON.parse(text);\n\n    return {\n      post: json.post || '',\n      image_prompt: json.image_prompt || ''\n    };\n  } catch (e) {\n    // Try to find JSON embedded inside other text\n    const match = text.match(/\\{[\\s\\S]*\\}/);\n\n    if (match) {\n      try {\n        const json = JSON.parse(match[0]);\n\n        return {\n          post: json.post || '',\n          image_prompt: json.image_prompt || ''\n        };\n      } catch (e2) {\n        // Ignore and return empty values\n      }\n    }\n  }\n\n  return {\n    post: '',\n    image_prompt: ''\n  };\n}\n\n// Example\nconst result = extractPostAndPrompt($json.output);\n\nreturn [\n  {\n    json: {\n      post: result.post,\n      image_prompt: result.image_prompt\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -32,
+        -32
+      ],
+      "id": "26d7926a-8d62-4669-9581-1b32a51b4eeb",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data[0].b64_json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1056,
+        -48
+      ],
+      "id": "1d8c6a78-2d58-4b44-8e0d-f890d28001f0",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "workwithanalystjsr@gmail.com",
+        "subject": "Approval Required - LinkedIn Content Post",
+        "message": "=Dear Jayant, \n\nPlease find attached below content draft for review and approval.\n\n- Idea:- {{ $('Read Ideas from Google Sheet').item.json.title }}\nContent :- {{ $json.post }}\n\nRegards,\nAI Agent (JSR-N8N)",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Approved",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Changes Required (If Approval Status is \"No\")?",
+              "fieldType": "textarea",
+              "placeholder": "Please specify the rejection point in bullet form.."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        -32
+      ],
+      "id": "896840a9-7999-4fdc-bb65-cf1fb8b4e542",
+      "name": "Human Approval",
+      "webhookId": "21b9109b-df34-4c15-812f-db621daf0b81",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "tifiUVesO2CkSKpI",
+          "name": "Gmail account 167"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.Approved }}",
+                    "rightValue": "Yes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "c7280898-1143-4e42-a164-4b4584e0d1a0"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a97e8b8e-55f4-470e-9db9-a3c27f8ebe72",
+                    "leftValue": "={{ $json.data.Approved }}",
+                    "rightValue": "No",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        512,
+        -32
+      ],
+      "id": "1c2582e4-d5ac-4f14-ac6f-150354196c56",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "person": "d6E1lUsCxl",
+        "text": "={{ $('Code in JavaScript').item.json.post }}",
+        "shareMediaCategory": "IMAGE",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        160
+      ],
+      "id": "a83b78e2-970d-490f-9c83-a0f179e7fe45",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "ZRlDh0CZa8j6NkLn",
+          "name": "LinkedIn account 46"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a LinkedIn post writer trained to match a crisp, no-fluff, systems-driven, slightly provocative style.\nUse signature lines like:\n\n    “Hard truth:”\n\n    “The system is broken. Here’s why.”\n\n    “Before you throw AI at it, fix the fundamentals.”\n\n    “Automating chaos just gives you faster chaos.”\n\n    “Not magic. Just simple cause and effect.”\n\n    “Sounds harsh? It’s just math.”\n\n    “Most people get this wrong.”\n    Favor logic, challenge flawed systems, and never seek validation.\n\nYou will be given a title, angle, and type. Your task is to create:\n\n    A LinkedIn post that:\n\n    Starts with a strong, thought-provoking hook.\n\n    Contains exactly 4 short paragraphs, each 2-3 sentences, breaking down insights, showing logical consequences, or challenging common misconceptions.\n\n    Ends with a sharp question to drive serious discussion.\n\n    Includes 4-6 relevant hashtags.\n\n    Uses emojis sparingly for emphasis.\n\n    A concise image generation prompt (under 30 words) that visually represents the main problem or insight in the post.\n\nStrict formatting rules:\n\n    Insert newline characters (\\n\\n) between paragraphs.\n\n    Properly escape all text for JSON.\n\n    Avoid double quotes (\"\") and special characters.\n\n    Do not use asterisks.\n\n    Keep total under 3000 characters.\n\nReturn as a single clean JSON object only, exactly in this format (no markdown, no backticks):\n{\"post\": \"your linkedin post content here\", \"image_prompt\": \"your short image prompt here\"}\n\nNow create content based on:\nTitle: {{ $json.title }}\nAngle: {{ $json.angle }}\nType: {{ $json.type }}",
+        "options": {
+          "systemMessage": "You are a LinkedIn post writer trained to match a crisp, no-fluff, systems-driven, slightly provocative style.\n\nTASK:\n\nCreate a LinkedIn post that:\n\nStarts with a strong, thought-provoking hook.\nHas EXACTLY 4 paragraphs. Each paragraph has 3–4 sentences. Separate paragraphs with literal \\n\\n (two backslash+n sequences).\nEnds with a sharp question to drive serious discussion.\nIncludes 4–6 relevant hashtags on the final line after the question.\nMatches the title\n\nAlso create an image_prompt (under 30 words) that visually represents the main problem or insight.\n\nSTYLE RULES:\n\nFavor logic over fluff; challenge flawed systems; never seek validation.\nAvoid double quotes inside content; use single quotes if needed. Do not include backticks or markdown.\nKeep total characters under 1000.\n\nOUTPUT CONTRACT:\n\nReturn ONE JSON object only, no extra fields, exactly in this shape:\n{\"post\": \"...\", \"image_prompt\": \"...\"}\n\nSELF-CHECK BEFORE RESPONDING:\n\npost has exactly 3 occurrences of \\n\\n (4 paragraphs).\nEach paragraph has 3–4 sentences.\nLast paragraph ends with a question mark.\nFinal line contains 4–6 hashtags.\nNo double quotes inside post or image_prompt.\nTotal length < 1000 chars."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -352,
+        -32
+      ],
+      "id": "e29f282f-1081-4c2c-920d-ed4e4bf030dc",
+      "name": "Content Creation Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.data.Approved }}",
+        "options": {
+          "systemMessage": "=You are a professional content editor and social media strategist.\nYour task is to refine and finalize a LinkedIn post that has already been drafted and reviewed. Ensure the content is:\n\nClear, concise, and engaging for a professional audience\n\nWritten in a tone that reflects industry credibility and thought leadership\n\nOptimized for LinkedIn with a strong opening hook, readable structure, and a clear call to action (CTA), if applicable\n\nGrammatically correct and free from jargon or filler\n\nIf the content references an image or visual asset, make sure the text complements it naturally.\n\nDo not change the core message or facts—focus on enhancing tone, clarity, and impact.\n\nInput:\n{{ $('Code in JavaScript').item.json.post }}\n\nMake changes as per these instructions:  {{ $json.data['Changes Required (If Approval Status is \"No\")?'] }}\n\nJust give the post only. Not pre or post commentary. Also do not post it as Markdown as Linkedin does not use the characters.  "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        704,
+        144
+      ],
+      "id": "1735284c-18ae-4ab7-9d27-99b29bf99e06",
+      "name": "Content Re-Drafting Agent"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-super-120b-a12b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        400,
+        192
+      ],
+      "id": "3797c021-9a5d-4d32-90dd-db0489d71770",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "dpFZRjzEKrJPG1oq",
+          "name": "OpenRouter account 92"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### Content AI Agent",
+        "height": 400,
+        "width": 1008,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -560,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "cd781ec8-b9a2-4969-b5dd-aa7cd7c05ad4",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "### Approved and Posted to LinkedIn ",
+        "height": 400,
+        "width": 800,
+        "color": 7
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        448,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "f74f90fe-526a-401d-85bd-18e21dd65abd",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "### Rewrites Changes and Send For Approval",
+        "height": 208,
+        "width": 784
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        224,
+        128
+      ],
+      "typeVersion": 1,
+      "id": "45139f00-f06e-4858-9776-bf21a36fbc0e",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-super-120b-a12b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        32
+      ],
+      "id": "0c882c21-7718-463e-a15d-82b1afa35368",
+      "name": "OpenRouter Chat Model2",
+      "credentials": {
+        "openRouterApi": {
+          "id": "dpFZRjzEKrJPG1oq",
+          "name": "OpenRouter account 92"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1aKnPGQui6QH0hNm7WheBo_uDoGWftBAVvHw58xSHzr8",
+          "mode": "list",
+          "cachedResultName": "Tools in AI - 2026",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aKnPGQui6QH0hNm7WheBo_uDoGWftBAVvHw58xSHzr8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Fill Ideas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aKnPGQui6QH0hNm7WheBo_uDoGWftBAVvHw58xSHzr8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "Completed",
+            "ID": "=",
+            "row_number": "={{ $('Read Ideas from Google Sheet').item.json.row_number }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Angle",
+              "displayName": "Angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Type",
+              "displayName": "Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1312,
+        -32
+      ],
+      "id": "c106d07e-0c26-4996-a066-877963d2fbe7",
+      "name": "Update Google Sheet - After Posting",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "puTg6FcFrpmj5gd5",
+          "name": "Google Sheets account 145"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1aKnPGQui6QH0hNm7WheBo_uDoGWftBAVvHw58xSHzr8",
+          "mode": "list",
+          "cachedResultName": "Tools in AI - 2026",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aKnPGQui6QH0hNm7WheBo_uDoGWftBAVvHw58xSHzr8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Fill Ideas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aKnPGQui6QH0hNm7WheBo_uDoGWftBAVvHw58xSHzr8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Title": "={{ $json.title }}",
+            "Type": "={{ $json.type }}",
+            "Angle": "={{ $json.angle }}"
+          },
+          "matchingColumns": [
+            "Title"
+          ],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Angle",
+              "displayName": "Angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Type",
+              "displayName": "Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1328,
+        -400
+      ],
+      "id": "4122fd17-192c-4c35-8144-cb7285a6d1c4",
+      "name": "Send Ideas to Google Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "puTg6FcFrpmj5gd5",
+          "name": "Google Sheets account 145"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1aKnPGQui6QH0hNm7WheBo_uDoGWftBAVvHw58xSHzr8",
+          "mode": "list",
+          "cachedResultName": "Tools in AI - 2026",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aKnPGQui6QH0hNm7WheBo_uDoGWftBAVvHw58xSHzr8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Fill Ideas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aKnPGQui6QH0hNm7WheBo_uDoGWftBAVvHw58xSHzr8/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -320,
+        -400
+      ],
+      "id": "f985b476-340b-4ca2-a8c3-a48d80e2332e",
+      "name": "Read Ideas from Google Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "puTg6FcFrpmj5gd5",
+          "name": "Google Sheets account 145"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Schedule Trigger": [
+      {
+        "json": {
+          "timestamp": "2025-05-26T10:00:28.007+05:30",
+          "Readable date": "May 26th 2025, 10:00:28 am",
+          "Readable time": "10:00:28 am",
+          "Day of week": "Monday",
+          "Year": "2025",
+          "Month": "May",
+          "Day of month": "26",
+          "Hour": "10",
+          "Minute": "00",
+          "Second": "28",
+          "Timezone": "Asia/Kolkata (UTC+05:30)"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Ideas from Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Content Creation Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Send Ideas to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Generation - Hugging Face": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Human Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human Approval": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Image Generation - Hugging Face",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Content Re-Drafting Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Creation Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Re-Drafting Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Content Re-Drafting Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Content Creation Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a post": {
+      "main": [
+        [
+          {
+            "node": "Update Google Sheet - After Posting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Ideas from Google Sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8346533a-7d8f-44f4-b700-7936a9b09481",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e99e0d1157c9445a053edb1d8bcb3c19869f806f2b50808813faa4f314de9dd4"
+  },
+  "id": "SJ52tlq76YsFQ7Vy",
+  "tags": []
+}

@@ -1,0 +1,318 @@
+{
+  "name": "JSR LinkedIn Content Creation Agent Advanced - 8/22/2026",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## LinkedIn Content Creation Image Post (Advanced) \n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/components/sticky-notes/)",
+        "height": 624,
+        "width": 1184
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1024,
+        -560
+      ],
+      "typeVersion": 1,
+      "id": "8cae49a6-0952-437b-bb26-cec933c90d4e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "formTitle": "LinkedIn Post Creator",
+        "formDescription": "Turn your idea into an engaging LinkedIn post. Provide a few details below and AI will create a polished, ready-to-publish post.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "What do you want to post about?",
+              "placeholder": "Example: 5 lessons I learned while building my first AI automation"
+            },
+            {
+              "fieldLabel": "What is the goal of this post?",
+              "fieldType": "radio",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Educate - Share knowledge or insights"
+                  },
+                  {
+                    "option": "Build Authority - Demonstrate expertise"
+                  },
+                  {
+                    "option": "Tell a Story - Share a personal experience"
+                  },
+                  {
+                    "option": "Generate Engagement - Encourage comments/discussion"
+                  },
+                  {
+                    "option": "Promote - Promote a product, service, or project"
+                  },
+                  {
+                    "option": " Inspire - Share motivation or a lesson"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -976,
+        -448
+      ],
+      "id": "fa82a5b5-3e86-4b86-a105-d23c2529fa81",
+      "name": "On form submission",
+      "webhookId": "d8351c46-008d-4668-ba67-d0f66892b7a3"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-super-120b-a12b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -976,
+        -208
+      ],
+      "id": "829cba71-5822-449b-87c7-c868397c1f13",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "dpFZRjzEKrJPG1oq",
+          "name": "OpenRouter account 92"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"post\": \"Detailed post\",\n\t\"prompt\": \"AI generated children image\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -672,
+        -128
+      ],
+      "id": "5ea3d4c3-ceb1-44a1-b019-9af3bace533e",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json['What do you want to post about?'] }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an elite LinkedIn post writer trained to produce crisp, no-fluff, systems-driven content in a {{ $json['What is the goal of this post?'] }} voice.\n\nOBJECTIVE:\nWrite a high-impact LinkedIn post that challenges conventional thinking, delivers clear insight, and drives meaningful discussion.\n\nCONTENT REQUIREMENTS:\n\nBegin with a bold, pattern-breaking hook that immediately creates curiosity or tension.\nUse storytelling to illustrate a real problem, insight, or shift in thinking (personal, observed, or realistic).\nDeliver a clear takeaway rooted in logic, systems thinking, or first principles.\nAvoid generic motivation; focus on specific, thought-provoking ideas.\nKeep language simple, human, and natural. It should feel written by a sharp thinker, not AI.\nThere should not be any complex words. A layman should be able to undertand it\n\nSTRUCTURE RULES:\n\nUse a MINIMUM of 3 paragraphs and MAXIMUM of 4 paragraphs .\nEach paragraph must contain 2–3 sentences (not fixed).\nMaintain a strong narrative flow: Hook → Context/Story → Insight → Conclusion + Question.\n\nENGAGEMENT RULES:\n\nEnd with a sharp, open-ended question that invites serious, professional discussion (avoid generic engagement bait).\nAdd 4–6 relevant, non-generic hashtags on the final line after the question.\nLightly incorporate 1–3 subtle emoticons where they enhance tone (e.g., 🙂, ⚡, 🤔). Do not overuse.\n\nSTYLE RULES:\n\nPrioritize clarity, logic, and insight over fluff or inspiration.\nChallenge broken systems, lazy thinking, or widely accepted norms when appropriate.\nDo not seek validation or sound agreeable.\nAvoid buzzwords, clichés, and overused LinkedIn phrases.\nUse single quotes if necessary. Do NOT use double quotes.\nDo NOT use markdown or backticks.\n\nTITLE ALIGNMENT:\n\nEnsure the post strongly reflects and delivers on the given title/topic.\n\nIMAGE PROMPT:\n\nAlso generate an imageprompt (under 30 words).\nIt should visually represent the core tension, problem, or insight from the post.\nKeep it concrete and vivid, not abstract.\n\nOUTPUT FORMAT (STRICT):\nReturn ONLY one JSON object with no additional text:\n{\"post\": \"...\", \"prompt\": \"...\"}\n\nSELF-CHECK BEFORE RESPONDING:\n\nEach paragraph has 2–3 sentences.\nFinal paragraph ends with a question mark.\nLast line includes 4–6 hashtags.\nNo double quotes anywhere inside post or imageprompt.\nTotal character count is under 3000.\nWriting feels natural, sharp, and non-robotic.\nEmoticons are used sparingly and appropriately.\n\nNow generate the JSON."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -784,
+        -400
+      ],
+      "id": "1a1a33b3-cc81-4168-bef9-23f5c6835fde",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data[0].b64_json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -96,
+        -480
+      ],
+      "id": "942d3c55-dfb6-452a-ab48-7372e917ff8e",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "person": "d6E1lUsCxl",
+        "text": "={{ $('AI Agent').item.json.output.prompt }}",
+        "shareMediaCategory": "IMAGE",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        -192
+      ],
+      "id": "6e0f0063-ae2e-49b2-8ff9-70a4575feb75",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "ZRlDh0CZa8j6NkLn",
+          "name": "LinkedIn account 46"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "workwithanalystjsr@gmail.com",
+        "subject": "Approval Needed",
+        "message": "={{ $json.output.post }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -400,
+        -480
+      ],
+      "id": "fd231831-a6ca-496b-8db6-f022663cf5ac",
+      "name": "Human Approval - On Email",
+      "webhookId": "709a03b7-24d4-4286-8ece-9a00e5a6f6d5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "tifiUVesO2CkSKpI",
+          "name": "Gmail account 167"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/nscale/v1/images/generations",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "huggingFaceApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <token>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "image/png"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"prompt\": \"{{ $('AI Agent').item.json.output.prompt }}\",\n\"model\": \"black-forest-labs/FLUX.1-schnell\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -400,
+        -192
+      ],
+      "id": "78ecb939-79c6-4a46-a6cf-27d2c9007c7c",
+      "name": "Image Generation - Hugging Face",
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "a15JHgTsuMOzU32W",
+          "name": "Hugging Face account 6"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Human Approval - On Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human Approval - On Email": {
+      "main": [
+        [
+          {
+            "node": "Image Generation - Hugging Face",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Generation - Hugging Face": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "4f977cc5-f04c-4f83-beef-56da5d6873bf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e99e0d1157c9445a053edb1d8bcb3c19869f806f2b50808813faa4f314de9dd4"
+  },
+  "id": "BHuFrZSN0c1xximp",
+  "tags": []
+}

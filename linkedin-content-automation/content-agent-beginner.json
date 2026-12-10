@@ -1,0 +1,176 @@
+{
+  "name": "JSR LinkedIn Content Creation Agent Beginner - 8/21/2026",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json['What do you want to post about?'] }}",
+        "options": {
+          "systemMessage": "="
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -528,
+        -304
+      ],
+      "id": "89170988-d471-4921-821c-58967055ab78",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "content": "## LinkedIn Content Creation Beginner \n**Double click** to edit me. [Guide](https://docs.n8n.io/workflows/components/sticky-notes/)",
+        "height": 512,
+        "width": 752
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -880,
+        -432
+      ],
+      "typeVersion": 1,
+      "id": "014adc87-c366-425b-96ad-fcf82bdbf707",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "formTitle": "LinkedIn Post Creator",
+        "formDescription": "Turn your idea into an engaging LinkedIn post. Provide a few details below and AI will create a polished, ready-to-publish post.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "What do you want to post about?",
+              "placeholder": "Example: 5 lessons I learned while building my first AI automation"
+            },
+            {
+              "fieldLabel": "What is the goal of this post?",
+              "fieldType": "radio",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Educate - Share knowledge or insights"
+                  },
+                  {
+                    "option": "Build Authority - Demonstrate expertise"
+                  },
+                  {
+                    "option": "Tell a Story - Share a personal experience"
+                  },
+                  {
+                    "option": "Generate Engagement - Encourage comments/discussion"
+                  },
+                  {
+                    "option": "Promote - Promote a product, service, or project"
+                  },
+                  {
+                    "option": " Inspire - Share motivation or a lesson"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -800,
+        -304
+      ],
+      "id": "c3073928-b0b2-48d0-af39-17b3f402d01a",
+      "name": "On form submission",
+      "webhookId": "1a82cc94-6d96-4413-b8c6-3888c4f92000"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -672,
+        -96
+      ],
+      "id": "53e1ae3b-c18c-424e-85ba-4d49eb299615",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "dpFZRjzEKrJPG1oq",
+          "name": "OpenRouter account 92"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "person": "d6E1lUsCxl",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedInTool",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        -96
+      ],
+      "id": "81e99a6d-ccba-47db-8723-8ea84d1433a2",
+      "name": "Create a post in LinkedIn",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "ZRlDh0CZa8j6NkLn",
+          "name": "LinkedIn account 46"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a post in LinkedIn": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ebe67830-5a93-4826-9e86-d80e79772089",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e99e0d1157c9445a053edb1d8bcb3c19869f806f2b50808813faa4f314de9dd4"
+  },
+  "id": "gdbbsDoTETHBFy7d",
+  "tags": []
+}
