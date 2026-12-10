@@ -1,0 +1,309 @@
+{
+  "name": "JSR Veo3 _KIE_Video_Generation - 8/31/2026",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "# 📑  Generate & Download Video with VEO3 (Form Based)",
+        "height": 528,
+        "width": 668
+      },
+      "id": "e5578ec1-f459-4f1f-b3f6-e90448deaf4f",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        32
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "formTitle": "AI Video Generator",
+        "formDescription": "Configure your AI video generation settings. Select the video model and aspect ratio that best match your content requirements. Available options may vary depending on the selected model.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "prompt",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "model",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "veo3_fast"
+                  },
+                  {
+                    "option": "fast"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "aspect_ratio",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "9:16"
+                  },
+                  {
+                    "option": "16:9"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        48,
+        80
+      ],
+      "id": "32d32864-ce4f-4e49-af3d-0f683699beab",
+      "name": "On form submission",
+      "webhookId": "eab1304b-7cf3-4813-a6fa-f2e6c06ef3a1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/veo/generate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $json.prompt }}"
+            },
+            {
+              "name": "model",
+              "value": "={{ $json.model }}"
+            },
+            {
+              "name": "aspect_ratio",
+              "value": "={{ $json.aspect_ratio }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        80,
+        400
+      ],
+      "id": "e7dfbd0c-d347-43b5-a6ce-e4f6c5dd7ca3",
+      "name": "Generate Veo_3 Video",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Idlh9bvlm9xD46Cn",
+          "name": "Header Auth account 63"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        208
+      ],
+      "id": "56283c6a-e659-4c6d-903c-732dca9133d3",
+      "name": "Wait - Veo3 - Rendering Time",
+      "webhookId": "82e62426-88bb-41a6-a46f-ce07a586ab35"
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/veo/record-info",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        464,
+        80
+      ],
+      "id": "bec350ab-f236-40c2-9509-0e0ac6d69de5",
+      "name": "Download Video from Veo3",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Idlh9bvlm9xD46Cn",
+          "name": "Header Auth account 63"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1CU4UGCbRe-4ub-9XaGGV6Ase5jdIlUJy9nWLlPjeNCE",
+          "mode": "list",
+          "cachedResultName": "Video-Gen-Documentary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CU4UGCbRe-4ub-9XaGGV6Ase5jdIlUJy9nWLlPjeNCE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Inventory",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CU4UGCbRe-4ub-9XaGGV6Ase5jdIlUJy9nWLlPjeNCE/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video Title": "={{ $('On form submission').item.json.prompt }}",
+            "Video Resolution": "={{ $json.data.response.resolution }}",
+            "Video URL": "={{ $json.data.response.resultUrls[0] }}",
+            "Video Creation Date": "={{ $now.toFormat('yyyy-MM-dd') }}"
+          },
+          "matchingColumns": [
+            "Video Creation Date"
+          ],
+          "schema": [
+            {
+              "id": "Video Creation Date",
+              "displayName": "Video Creation Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video Title",
+              "displayName": "Video Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video Resolution",
+              "displayName": "Video Resolution",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video URL",
+              "displayName": "Video URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        400
+      ],
+      "id": "23c8478f-5046-4b7f-a8ab-a25b9e49083d",
+      "name": "Save to Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "puTg6FcFrpmj5gd5",
+          "name": "Google Sheets account 145"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Generate Veo_3 Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Veo_3 Video": {
+      "main": [
+        [
+          {
+            "node": "Wait - Veo3 - Rendering Time",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - Veo3 - Rendering Time": {
+      "main": [
+        [
+          {
+            "node": "Download Video from Veo3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Video from Veo3": {
+      "main": [
+        [
+          {
+            "node": "Save to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4eeab5bc-4551-4359-b128-f824d7b80005",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e99e0d1157c9445a053edb1d8bcb3c19869f806f2b50808813faa4f314de9dd4"
+  },
+  "nodeGroups": [],
+  "id": "n3mI0G8gOsNgh0Lp",
+  "tags": []
+}

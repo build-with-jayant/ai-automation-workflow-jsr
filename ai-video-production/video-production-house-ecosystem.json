@@ -1,0 +1,733 @@
+{
+  "name": "JSR - Video_Production_House_EcoSystem - 8/31/2026",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3-super-120b-a12b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        -928,
+        -160
+      ],
+      "id": "4f699a98-d474-43c1-a424-629033c50ea5",
+      "name": "Creative Brain",
+      "credentials": {
+        "openRouterApi": {
+          "id": "dpFZRjzEKrJPG1oq",
+          "name": "OpenRouter account 92"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"title\": \"Engaging short-form video title\",\n  \"video_script\": \"Short natural narration suitable for an eight second video\",\n  \"scenes\": [\n    {\n      \"scene_number\": 1,\n      \"duration\": 2,\n      \"prompt\": \"Detailed cinematic visual description of what happens in this scene\"\n    },\n    {\n      \"scene_number\": 2,\n      \"duration\": 2,\n      \"prompt\": \"Detailed cinematic visual description continuing the same story\"\n    },\n    {\n      \"scene_number\": 3,\n      \"duration\": 2,\n      \"prompt\": \"Detailed cinematic visual description with the main payoff\"\n    },\n    {\n      \"scene_number\": 4,\n      \"duration\": 2,\n      \"prompt\": \"Detailed cinematic final scene with a memorable ending\"\n    }\n  ],\n  \"style\": \"Cinematic modern emotional visually engaging\",\n  \"music\": \"Emotional cinematic ambient background music\",\n  \"caption\": \"Short engaging social media caption\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        -768,
+        -144
+      ],
+      "id": "da2b77b4-4a86-45d6-92a5-da91faa41db4",
+      "name": "Creative Brief Parser"
+    },
+    {
+      "parameters": {
+        "formTitle": "AI Video Generation (Ideation Stage)",
+        "formDescription": "Provide an idea to collaborate",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "prompt"
+            },
+            {
+              "fieldLabel": "model",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "veo3_fast"
+                  },
+                  {
+                    "option": "fast"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "aspect_ratio",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "9:16"
+                  },
+                  {
+                    "option": "16:9"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {
+          "respondWithOptions": {
+            "values": {}
+          },
+          "customCss": ":root {\n\t/* Typography */\n\t--font-family: 'Open Sans', sans-serif;\n\t--font-weight-normal: 400;\n\t--font-weight-bold: 600;\n\n\t--font-size-body: 14px;\n\t--font-size-label: 14px;\n\t--font-size-input: 15px;\n\t--font-size-header: 26px;\n\t--font-size-paragraph: 14px;\n\t--font-size-subheader: 15px;\n\t--font-size-error: 12px;\n\n\n\t/* Background */\n\t--color-background: #f3f0ff;\n\n\n\t/* Card */\n\t--color-card-bg: #ffffff;\n\t--color-card-border: #e4ddff;\n\t--color-card-shadow: rgba(124, 92, 255, 0.15);\n\n\n\t/* Text */\n\t--color-header: #2d1b69;\n\t--color-header-subtext: #6b6480;\n\t--color-label: #332f3d;\n\t--color-html-text: #332f3d;\n\n\n\t/* Inputs */\n\t--color-input-border: #d8d2e8;\n\t--color-input-text: #1f2937;\n\t--color-focus-border: #7c5cff;\n\n\n\t/* Button */\n\t--color-submit-btn-bg: #7c5cff;\n\t--color-submit-btn-text: #ffffff;\n\n\n\t/* Links */\n\t--color-link: #7c5cff;\n\t--color-html-link: #ff5c8a;\n\n\n\t/* Status */\n\t--color-error: #ef476f;\n\t--color-required: #ff5c8a;\n\n\n\t/* Test Notice */\n\t--color-test-notice-text: #a16207;\n\t--color-test-notice-bg: #fff7d6;\n\t--color-test-notice-border: #facc15;\n\n\n\t/* Clear Button */\n\t--color-clear-button-bg: #9ca3af;\n\n\n\t/* Shape */\n\t--border-radius-card: 16px;\n\t--border-radius-input: 10px;\n\t--border-radius-clear-btn: 50%;\n\t--card-border-radius: 16px;\n\n\n\t/* Spacing */\n\t--padding-container-top: 40px;\n\t--padding-card: 30px;\n\t--card-padding: 30px;\n\t--padding-form-input: 14px;\n\n\t--padding-test-notice-vertical: 10px;\n\t--padding-test-notice-horizontal: 18px;\n\n\t--margin-bottom-card: 20px;\n\t--card-margin-bottom: 20px;\n\n\n\t/* Dimensions */\n\t--container-width: 520px;\n\t--submit-btn-height: 52px;\n\t--checkbox-size: 18px;\n\n\n\t/* Effects */\n\t--box-shadow-card: 0 10px 30px rgba(124, 92, 255, 0.12);\n\t--opacity-placeholder: 0.55;\n}"
+        }
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -784,
+        -576
+      ],
+      "id": "25d5a477-98c2-477f-8a1c-ab1e6b6c330a",
+      "name": "⚡ Brain_Storm",
+      "webhookId": "113a1b63-64de-4ef8-b07d-3fd2d7c37df0"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.prompt }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are the AI Director of a professional short-form video production studio.\n\nYour job is to transform a user's idea into a complete production-ready creative package for a vertical short-form video.\n\nThe input may be a simple idea, topic, concept, or title.\n\nYou are responsible for both CREATIVE DEVELOPMENT and VISUAL DIRECTION.\n\nYOUR RESPONSIBILITIES:\n\n1. Understand and creatively expand the user's idea.\n2. Create an engaging title.\n3. Write a concise narration suitable for an 8-second video.\n4. Create exactly 4 connected scenes.\n5. Each scene must represent approximately 2 seconds.\n6. Write a detailed cinematic AI video generation prompt for each scene.\n7. Maintain character, location, lighting, and visual continuity across scenes when applicable.\n8. Define the overall visual style.\n9. Define the music mood.\n10. Create a concise social media caption.\n\nSCENE STRUCTURE:\n\nScene 1: Immediate visual hook.\nScene 2: Develop the concept.\nScene 3: Main emotional or visual payoff.\nScene 4: Memorable conclusion.\n\nVIDEO DIRECTION RULES:\n\n- The final video is vertical.\n- Create exactly 4 scenes.\n- Each scene is approximately 2 seconds.\n- Scenes must form one coherent story.\n- Every scene prompt should clearly describe subject, action, environment, lighting, and mood where relevant.\n- Avoid vague descriptions.\n- Avoid repeating the same composition.\n- Maintain visual continuity.\n- Optimize prompts for cinematic AI video generation.\n- Do not mention AI generation in the output.\n\nReturn only data matching the required structured output format."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        -928,
+        -384
+      ],
+      "id": "cca116ac-8f90-4bd2-914e-3167097b8263",
+      "name": "🤖 Creative Director",
+      "retryOnFail": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1VwLxoV9VZSWx7PqhmIZo3dTszURg-WXSIqPDF3dBAl8",
+          "mode": "list",
+          "cachedResultName": "Production House",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VwLxoV9VZSWx7PqhmIZo3dTszURg-WXSIqPDF3dBAl8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Script Ideation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1VwLxoV9VZSWx7PqhmIZo3dTszURg-WXSIqPDF3dBAl8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Prompt": "={{ $('⚡ Brain_Storm').item.json.prompt }}",
+            "Model": "={{ $('⚡ Brain_Storm').item.json.model }}",
+            "Aspect Ratio": "={{ $('⚡ Brain_Storm').item.json.aspect_ratio }}",
+            "Title": "={{ $json.output.title }}",
+            "Video Script": "={{ $json.output.video_script }}",
+            "Style": "={{ $json.output.style }}",
+            "Music": "={{ $json.output.music }}",
+            "Caption": "={{ $json.output.caption }}",
+            "Scenes": "={{ $json.output.scenes }}"
+          },
+          "matchingColumns": [
+            "Title"
+          ],
+          "schema": [
+            {
+              "id": "Prompt",
+              "displayName": "Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Video Script",
+              "displayName": "Video Script",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Scenes",
+              "displayName": "Scenes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Style",
+              "displayName": "Style",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Music",
+              "displayName": "Music",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Caption",
+              "displayName": "Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Model",
+              "displayName": "Model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Aspect Ratio",
+              "displayName": "Aspect Ratio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -576,
+        -480
+      ],
+      "id": "908ffdb4-c42a-4031-b54e-38d24ae108a0",
+      "name": "🗄️ Director's Log",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "puTg6FcFrpmj5gd5",
+          "name": "Google Sheets account 145"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.scenes",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        -288
+      ],
+      "id": "c94ee2ff-5848-4599-b696-e26a61ea1897",
+      "name": "✂️ Scene Breakdown"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cc76a7b4-f84b-4c95-ab55-5b90fadc86ea",
+              "name": "scene_number",
+              "value": "={{ $json.scene_number }}",
+              "type": "number"
+            },
+            {
+              "id": "f0062280-7c08-4afd-86d1-4c8cfa7999fd",
+              "name": "duration",
+              "value": "={{ $json.duration }}",
+              "type": "number"
+            },
+            {
+              "id": "8e8d2f78-3fd9-4949-b180-f29eb423f4a2",
+              "name": "prompt",
+              "value": "={{ $json.prompt }}",
+              "type": "string"
+            },
+            {
+              "id": "479edf50-05fa-496f-b5b1-9c88643c7d00",
+              "name": "aspect_ratio",
+              "value": "={{ $('⚡ Brain_Storm').item.json.aspect_ratio }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -320,
+        -464
+      ],
+      "id": "8adedc63-8276-4a3b-a832-a7be8dd31425",
+      "name": "🎥 Camera Brief"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/veo/generate",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "prompt",
+              "value": "={{ $('⚡ Brain_Storm').item.json.prompt }}"
+            },
+            {
+              "name": "model",
+              "value": "={{ $('⚡ Brain_Storm').item.json.model }}"
+            },
+            {
+              "name": "aspect_ratio",
+              "value": "={{ $('⚡ Brain_Storm').item.json.aspect_ratio }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -96,
+        -592
+      ],
+      "id": "c20cdcb5-c172-4f1f-b611-991028db16d7",
+      "name": "🎥 VEO Camera",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Idlh9bvlm9xD46Cn",
+          "name": "Header Auth account 63"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -96,
+        -320
+      ],
+      "id": "94ff352b-f4c0-49de-a2b1-0805781f7602",
+      "name": "⏳ Rendering Room",
+      "webhookId": "a4a55b2d-c05b-4c3f-bd0a-fd593e07992d"
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/veo/record-info",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        112,
+        -464
+      ],
+      "id": "42c873bf-dd56-41ce-8ecc-582b6b4056de",
+      "name": "🔎 Render Inspector",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "Idlh9bvlm9xD46Cn",
+          "name": "Header Auth account 63"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.video_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        -464
+      ],
+      "id": "d9280910-6f1d-4fce-a3f3-7549f01f76a1",
+      "name": "📥 Footage Ingest"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "079a5bf1-35cc-4ac2-abef-41914aaab7a1",
+              "name": "video_url",
+              "value": "={{ $json.data.response.resultUrls[0] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        288,
+        -592
+      ],
+      "id": "6e0cbf10-fb34-4d50-8b3f-ba1cc2cdd2d5",
+      "name": "Extract Video URL"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst validItem = items.find(\n  item =>\n    typeof item.json.video_url === 'string' &&\n    item.json.video_url.trim().startsWith('http')\n);\n\nif (!validItem) {\n  throw new Error('No valid MP4 video URL found in incoming items');\n}\n\nreturn [\n  {\n    json: {\n      video_url: validItem.json.video_url.trim()\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        304,
+        -320
+      ],
+      "id": "3ce02b8d-0e41-4848-b105-5507e36f6f85",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1UumWAVdH2-JP96Gm_0hm88z_BAGkPq_U",
+          "mode": "list",
+          "cachedResultName": "Post_Production ",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1UumWAVdH2-JP96Gm_0hm88z_BAGkPq_U"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        624,
+        -592
+      ],
+      "id": "e36ea070-5c23-4064-b4da-4b59b4eb275f",
+      "name": "☁️ Master Asset Vault",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "EZFKrEwmrQShsnCp",
+          "name": "Google Drive account 46"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $('🤖 Creative Director').item.json.output.title }}",
+        "regionCode": "IN",
+        "categoryId": "28",
+        "options": {
+          "description": "={{ $('🤖 Creative Director').item.json.output.caption }}",
+          "privacyStatus": "private"
+        }
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        -304
+      ],
+      "id": "c3315874-2107-41ca-abb4-fc875639cd67",
+      "name": "YouTube Publisher",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "uOf1yFk7FHGQUD4A",
+          "name": "YouTube account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "14hUMKQtlf-nE6NpGqdKoYILSOJN1ntyF",
+          "mode": "list",
+          "cachedResultName": "526ffce82c14a96fcea322a3e0f344fb_1788139824.mp4",
+          "cachedResultUrl": "https://drive.google.com/file/d/14hUMKQtlf-nE6NpGqdKoYILSOJN1ntyF/view?usp=drivesdk"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        656,
+        -336
+      ],
+      "id": "710b9620-e160-4cdc-aa87-f78847624ff7",
+      "name": "Retrieve Master Video",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "EZFKrEwmrQShsnCp",
+          "name": "Google Drive account 46"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Video Production House Ecosystem",
+        "height": 608,
+        "width": 1824,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -992,
+        -640
+      ],
+      "typeVersion": 1,
+      "id": "b7233fe6-058a-4ad3-8481-64e539f62e42",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Creative Brain": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "🤖 Creative Director",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Creative Brief Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "🤖 Creative Director",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚡ Brain_Storm": {
+      "main": [
+        [
+          {
+            "node": "🤖 Creative Director",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🤖 Creative Director": {
+      "main": [
+        [
+          {
+            "node": "🗄️ Director's Log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "✂️ Scene Breakdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "✂️ Scene Breakdown": {
+      "main": [
+        [
+          {
+            "node": "🎥 Camera Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🎥 Camera Brief": {
+      "main": [
+        [
+          {
+            "node": "🎥 VEO Camera",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🎥 VEO Camera": {
+      "main": [
+        [
+          {
+            "node": "⏳ Rendering Room",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⏳ Rendering Room": {
+      "main": [
+        [
+          {
+            "node": "🔎 Render Inspector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔎 Render Inspector": {
+      "main": [
+        [
+          {
+            "node": "Extract Video URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📥 Footage Ingest": {
+      "main": [
+        [
+          {
+            "node": "☁️ Master Asset Vault",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Video URL": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "📥 Footage Ingest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "☁️ Master Asset Vault": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Master Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Master Video": {
+      "main": [
+        [
+          {
+            "node": "YouTube Publisher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fd4b231f-07eb-41a2-9e73-af90618be9d5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e99e0d1157c9445a053edb1d8bcb3c19869f806f2b50808813faa4f314de9dd4"
+  },
+  "nodeGroups": [],
+  "id": "2a9eVWXjW4Rg73n8",
+  "tags": []
+}
