@@ -1,0 +1,172 @@
+{
+  "name": "JSR Image Generation Using Hugging Face & Save to Google Drive - 8/22/2026",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Image Creation (Hugging Face) - Save (Google Drive)",
+        "height": 528,
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1088,
+        -560
+      ],
+      "typeVersion": 1,
+      "id": "e65ce0f2-b0b5-46df-ae65-dfc35d972c49",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/nscale/v1/images/generations",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "huggingFaceApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer <token>"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "image/png"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"black-forest-labs/FLUX.1-schnell\",\n  \"prompt\": \"{{ $json.chatInput }}\",\n  \"size\": \"1024x1024\",\n  \"n\": 1\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -992,
+        -208
+      ],
+      "id": "1c42fe86-0ad9-42b7-8320-84d01735879b",
+      "name": "Image Generation - Hugging Face",
+      "credentials": {
+        "huggingFaceApi": {
+          "id": "a15JHgTsuMOzU32W",
+          "name": "Hugging Face account 6"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1040,
+        -480
+      ],
+      "id": "03e7fc1c-cbd3-4e6b-8fa2-d9d9bdd31773",
+      "name": "When chat message received",
+      "webhookId": "db9f7246-dd9d-493c-9e70-2f7c3979cd33"
+    },
+    {
+      "parameters": {
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "10hfY4dbeAgUGuZGOutDp4Zb3PP3tjP6U",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Content Creation Agent",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/10hfY4dbeAgUGuZGOutDp4Zb3PP3tjP6U"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -656,
+        -208
+      ],
+      "id": "f4badb82-3ec4-4a63-a794-ef91984d66f9",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "EZFKrEwmrQShsnCp",
+          "name": "Google Drive account 46"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data[0].b64_json",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -656,
+        -480
+      ],
+      "id": "b3f69d90-fe9d-420d-ba71-12ec906400ef",
+      "name": "Convert to File"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Image Generation - Hugging Face": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Image Generation - Hugging Face",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ba14e161-aee6-49b9-a679-540f8d27ac1d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e99e0d1157c9445a053edb1d8bcb3c19869f806f2b50808813faa4f314de9dd4"
+  },
+  "id": "aFbVLD8XQDZRybGz",
+  "tags": []
+}
